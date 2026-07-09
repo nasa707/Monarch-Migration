@@ -1,0 +1,606 @@
+---
+title: "Final project"
+author: "Nasser Jean Paul, Olivia Conte, Gabriel Lee"
+date: "2026-04-15"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+### Overview & Motivation
+
+For our project we looked at the relationship between the climate over the past 50 years and the population of Eastern Monarch butterflies (Danaus plexippus) and milkweed (Asclepias) flowers in the US and Mexico. We showed this data by using an interactive map to see if changes in the climate have lead to changes to Monarch populations and their migration and the flowering of milkweeds.
+
+This is a significant topic because as the climate is changing it's important to see how it effects the populations of different organisms and for this project we wanted to see how it effects pollinators. Due to relationship between pollinators and the plants they associate with if climate change affects one it's likely to effect another. We were originally planning to focus on honeybees due to how much information there is about them and the number of flowers they interact with. We thought this make it easier to find as data as we had a variety of plants to look into regarding relationships with the bees and climate, however we realized it made it harder. Due to amount of different plants honey bees interact with it meant there were too many variables for us to account for. This lead us to choose the Eastern Monarch butterfly because it mostly only interacts with milkweeds and has a documented interactions and behaviors with it. This reduces the number of variables we would have deal with and also helps us establish what we want to look into and show from our research.
+
+The relationship in question is that during the late spring/early summer these butterflies migrate from Mexico to the United States to lay eggs on milkweeds while they're in their flowering season and then return back to Mexico in early fall which is when these flowers are no longer blooming. We're using this relationship to see if climate change has any effects on the butterflies and/or the flowers they interact with
+
+### Related Work
+
+### Initial Questions
+
+Our initial question was; how does climate change affect pollinators? As we looked more into Eastern Monarchs and milkweeds we develop more specific questions which were;
+
+How does the increase in average temperature affect the locations of Monarch butterfly populations and their migration?
+
+Hows does the increase in average temperature affect the blooming and location of milkweed flowers and purple loosestrife?
+
+How does the increase of invasive species(Purple Loosestrife) impact Monarchs and Milkweed along with climate change?​
+
+Is there a correlation between the effects of climate change on the Monarchs and milkweeds?
+
+- If there is a change in blooming times of milkweeds does it affect the migration periods of Monarchs?
+
+- If there is a change in location for milkweeds is it mirrored by the occurrence data of the Monarchs?
+
+Is there a correlation between the effects of climate change on the three subjects of our research?​
+
+- Are they impacted in similar ways?​
+
+### Data
+
+Population data for all three species was obtained from GBIF with the following links and citations:
+
+Monarch
+
+- GBIF.org (27 April 2026) GBIF Occurrence Download [https://doi.org/10.15468/dl.ebb4qx](https://nam10.safelinks.protection.outlook.com/?url=https%3A%2F%2Fdoi.org%2F10.15468%2Fdl.ebb4qx&data=05%7C02%7Colivia.b.conte%40uconn.edu%7Cc7c1a79f01f04d80199c08dea4b7666a%7C17f1a87e2a254eaab9df9d439034b080%7C0%7C0%7C639129304921659239%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=TXPB3JEzHLpAFhE%2FXt3R8nmE80efqoxnNvhGod71NVg%3D&reserved=0)
+
+​Milkweed
+
+- GBIF.org (27 April 2026) GBIF Occurrence Download [https://doi.org/10.15468/dl.fuqnts](https://nam10.safelinks.protection.outlook.com/?url=https%3A%2F%2Fdoi.org%2F10.15468%2Fdl.fuqnts&data=05%7C02%7Colivia.b.conte%40uconn.edu%7C33e51401ad914b39d2cc08dea4b6b450%7C17f1a87e2a254eaab9df9d439034b080%7C0%7C0%7C639129301951189295%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=fdlwc6A55Hx1doEXyHnMvUI1cAsS3e8QqYvf%2F%2Fb2uuU%3D&reserved=0)
+
+Purple Loosestrife​
+
+- GBIF.org (27 April 2026) GBIF Occurrence Download [https://doi.org/10.15468/dl.wdx8fh](https://nam10.safelinks.protection.outlook.com/?url=https%3A%2F%2Fdoi.org%2F10.15468%2Fdl.wdx8fh&data=05%7C02%7Colivia.b.conte%40uconn.edu%7Ce1c2ac8db4ad4b2cd1e608dea4b3529b%7C17f1a87e2a254eaab9df9d439034b080%7C0%7C0%7C639129287451986100%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=hsBJpWeZJz5aRCbrYkVEzNFb5Ro7tPNDTmqR%2FrTlKtg%3D&reserved=0)
+
+Climate data was obtained from; NCEI.Monitoring.info\@noaa.gov. (n.d.-a). Climate at a glance. Climate at a Glance \| National Centers for Environmental Information (NCEI). <https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/>
+
+```{r}
+#install.packages("raster")
+#install.packages("rasterVis")
+#install.packages("janitor")
+library(sf)
+library(tidyverse)
+library(ggplot2)
+library(terra)
+library(raster)
+library(rasterVis)
+library(dplyr)
+library(leaflet)
+library(rgbif)
+library(janitor)
+library(crosstalk)
+```
+
+This is our data and how we labeled it to have it be incorporated into our maps for later uses. 
+We used the janitor package in order to only use the columns we needed for our occurrence which were latitude, longitude, month, day, and year. We also filtered out the data to only include occurrences from the years 1996, 2006, 2016, and 2025. For the climate data it was cleaned up in Open Refine changing the the headers to show units and removing the month from the dates of the May and September annual temperature data because of redundancy.
+
+```{r}
+Butterfly <- readr::read_delim("EM_Butter.csv", delim = "\t", escape_double = FALSE, 
+    col_names = TRUE, na = c("", "NA"))
+Clean_Butterfly<- Butterfly %>%
+filter(
+countryCode == "US",
+!is.na(decimalLatitude),
+!is.na(decimalLongitude),
+!is.na(month),
+!is.na(day),
+!is.na(year),
+year %in% c(1996, 2006, 2016, 2025)
+) %>%
+dplyr::select(scientificName, decimalLatitude, decimalLongitude, month, day, year, stateProvince, eventDate, countryCode)
+
+
+
+Milkweed <- readr::read_delim("Milkweed_Data.csv", delim = "\t", escape_double = FALSE, 
+    col_names = TRUE, na = c("", "NA"))
+Clean_Milkweed<- Milkweed %>%
+filter(
+countryCode == "US",
+!is.na(decimalLatitude),
+!is.na(decimalLongitude),
+!is.na(month),
+!is.na(day),
+!is.na(year),
+year %in% c(1996, 2006, 2016, 2025)
+) %>%
+dplyr::select(scientificName, decimalLatitude, decimalLongitude, month, day, year, stateProvince, eventDate, countryCode) 
+  
+
+PLS <- readr::read_delim("Purple.csv", delim = "\t", escape_double = FALSE, 
+    col_names = TRUE, na = c("", "NA"))
+Clean_PLS<- PLS %>%
+filter(
+countryCode == "US",
+!is.na(decimalLatitude),
+!is.na(decimalLongitude),
+!is.na(month),
+!is.na(day),
+!is.na(year),
+year %in% c(1996, 2006, 2016, 2025)
+) %>%
+dplyr::select(scientificName, decimalLatitude, decimalLongitude, month, day, year, stateProvince, eventDate, countryCode)
+
+Sept <- read.csv("Sept-Temp-Yr.csv")
+May <- read.csv("May-Temp-Yr.csv")
+```
+
+### Analysis
+
+For our analysis we were originally going to add a temperature raster to occurrence maps however the we were struggling to find rasters for each of the years we were looking into and the one raster we found wouldn't run properly with the code so we scrapped the idea.
+
+```{r}
+#Temp_96 <- rast("nclimgrid_tavg.nc")
+#print(crs(Temp_96))
+#writeRaster(Temp_96, filename = "01temp.tif", overwrite = TRUE)
+
+#temperature_raster <- rast("01temp.tif")
+#downsampled_temp <- aggregate(temperature_raster, fact = 4)
+```
+
+However we used the climate data we did have at our disposal to create graphs to see how the average temperature change from 1996 to 2025 to see if we could use that info to make any conclusions later on in our analysis and to see if there were any changes in the climate that could affect the species we're studying. September and May were selected because they're the last and first months of our data respectfully and September falls around the migration period for Monarchs. The average temperature in September trended upward showing an increase in temperature from 1996 to 2025. However May didn't see a large change in average temp. Ultimately we didn't use the data from May because it couldn't tell us anything about Monarch migration as May doesn't fall into the migration period.
+
+```{r}
+Sept%>%
+  ggplot(aes(x=Year, y=Average.Temp.F.)) + geom_point() +geom_line() + geom_smooth(method=lm, se=FALSE) + labs(title= "Average September Temperature in the US from 1996-2025", y="Average Temp.(F)") + theme_bw()
+
+
+May%>% 
+  ggplot(aes(x=Year, y=AverageTemp.F.)) + geom_point() +geom_line() + geom_smooth(method=lm, se=FALSE) + labs(title= "Average May Temperature in the US from 1996-2025", y="Average Temp.(F)") + theme_bw()
+
+#ggsave("May.png")
+#ggsave("Sep.png")
+```
+
+In order to see if climate change had an effect on migration and to see if there were any patterns among the occurrence data of the three species we created a frequency graph of the relative abundance at each month of the observed years. First by using the dplyr package we created proportion tables for each species while grouping by the year so it stays as a variable for each data point and after creating the table we added a Species column. We then used full_join to combine all three tables.
+
+```{r}
+prop_BF <-Clean_Butterfly %>%
+  group_by(year) %>%
+  count(month) %>%
+  mutate(prop =n/sum(n)) %>% 
+  mutate(month = recode(month, "5" = "May", "6" = "June", "7"= "July", "8"= "August", "9"= "September")) %>%
+  add_column(Species="Monarch")
+
+prop_MW <-Clean_Milkweed %>%
+  group_by(year) %>%
+  count(month) %>%
+  mutate(prop =n/sum(n)) %>%
+  mutate(month = recode(month, "5" = "May", "6" = "June", "7"= "July", "8"= "August", "9"= "September"))%>%
+  add_column(Species="Milkweed")
+
+prop_PLS <-Clean_PLS %>%
+  group_by(year) %>%
+  count(month) %>%
+  mutate(prop =n/sum(n)) %>% 
+  mutate(month = recode(month, "5" = "May", "6" = "June", "7"= "July", "8"= "August", "9"= "September"))%>%
+  add_column(Species="Purple Loosestrife")
+
+full_prop <- full_join(prop_BF, prop_MW)%>%
+  full_join(prop_PLS)
+
+
+```
+
+After joining the three tables into one proportion table we used ggplot to create a stacked histogram to show the relative abundance of each species. We did this because earlier years had less occurrences and by using relative abundance it makes it easier to make comparisons and conclusions. We expected to see the lowest proportion of Monarch occurrences in August and September, but they ended up having the highest. We initially thought it would be low because it was around the time they would migrate meaning there would be less Monarchs in US to observe leading to them being less likely to be seen. But, the high occurrence rate could be to people wanting to see the Monarchs migrate leading to people more active in trying to spot monarchs. Since there was no way to view which Monarchs were seen migrating and which ones weren't we can't make any conclusions on whether the increase in average temperature affected Monarch migration. However we did see similar trends in the relative occurrences of Monarchs and milkweed which supports the idea that the two species are correlated with each other. The trends in question are how from 1996 to 2025 the relative abundance of August increases in milkweeds and Monarchs and they have similar changes in the relative abundance of September. However purple loosestrife shows a decrease in relative abundance of August occurrences.
+
+```{r}
+ra_bar <- full_prop %>%
+  ggplot(aes(x= factor(year), y=prop, fill = month))+ geom_col(position = "stack") + labs(title= "Relative Abundance of Monarchs and Flowers Observed Each Month from 1996-2025", x="Year",y= "Relative Abundance") + facet_wrap(~Species) + theme(axis.text.x = element_text(angle=45, hjust = 1)) + theme(
+    legend.title = element_text(size = 7), 
+    legend.text = element_text(size = 6), 
+    legend.key.size = unit(0.4, "cm")) + theme(title = element_text(size=9))
+plot(ra_bar)
+#ggsave("Rel_MMP.png")
+```
+(Olivia)
+Using the filtered data from GBIF, we decided to make an occurrence map for each year that we focused on trying to show the distribution of Monarch butterflies, Milkweed, and Purple Loosestrife. Using leaflet, we were able to make a toggle map for each year focusing on the occurrences. We expected to see an upward migration of Milkweed and Monarchs based on our hypotheses but we actually noticed that there was a Westward and Southward migration pattern instead as the years progressed. We noticed that as there were more Monarch occurrences in the West, there were also more Purple Loosestrife in the West which can indicate that Monarch butterflies are finding this plant in these areas and potentially mistaking them for Milkweed. The more Southern occurrences lacked both Milkweed and Purple Loosestrife but this may be bad because it means that Monarchs are unsuccessfully finding any plant to lay their egg on. While we were making the maps, we very quickly realized that there were many more occurrences in 2016 & 2025 in comparison to 1996 & 2006 which indicates that there was a lack of research and resources being used to mark these occurrences. Instead of using these maps then to show populations increasing or decreasing (which would be easier to interpret) we used the maps to show migration patterns. Despite the density of occurrences increasing, we mainly focused on the spread of each species to see if we would be able to distinguish a pattern and connect this back to how climate change may affect their migration patterns! We also noted that the more occurrences that we are seeing (especially of Monarchs) are most likely not stationary since they are a migratory species, but we were interpreting them as if they were not. If we had more time (especially regarding the presentation) we would have made more maps that are for each month specifically to see when each occurrence happened because then we would be able to align it with their traditional migratory phases. 
+```{r}
+monarch_map_data <- Clean_Butterfly %>%
+  filter(month %in% c(5, 6, 7, 8, 9))
+
+milkweed_map_data <- Clean_Milkweed %>%
+  filter(month %in% c(5, 6, 7, 8, 9))
+
+loosestrife_map_data <- Clean_PLS %>%
+  filter(month %in% c(5, 6, 7, 8, 9))
+
+make_year_map <- function(yr) {
+  m <- monarch_map_data %>% filter(year == yr)
+  w <- milkweed_map_data %>% filter(year == yr)
+  l <- loosestrife_map_data %>% filter(year == yr)
+
+  leaflet() %>%
+    addProviderTiles(providers$CartoDB.Positron) %>%
+    setView(lng = -95, lat = 38, zoom = 3) %>%
+
+    addCircleMarkers(
+      data        = m,
+      lng         = ~decimalLongitude,
+      lat         = ~decimalLatitude,
+      radius      = 5,
+      color       = "darkorange",
+      fillOpacity = 0.8,
+      stroke      = FALSE,
+      popup       = ~paste0("<b>Monarch Butterfly</b><br>",
+                            "Date: ", eventDate, "<br>",
+                            "State: ", stateProvince),
+      group       = "Monarch Butterfly"
+    ) %>%
+
+    addCircleMarkers(
+      data        = w,
+      lng         = ~decimalLongitude,
+      lat         = ~decimalLatitude,
+      radius      = 5,
+      color       = "darkgreen",
+      fillOpacity = 0.8,
+      stroke      = FALSE,
+      popup       = ~paste0("<b>Milkweed</b><br>",
+                            "Date: ", eventDate, "<br>",
+                            "State: ", stateProvince),
+      group       = "Milkweed"
+    ) %>%
+
+    addCircleMarkers(
+      data        = l,
+      lng         = ~decimalLongitude,
+      lat         = ~decimalLatitude,
+      radius      = 5,
+      color       = "purple",
+      fillOpacity = 0.8,
+      stroke      = FALSE,
+      popup       = ~paste0("<b>Purple Loosestrife</b><br>",
+                            "Date: ", eventDate, "<br>",
+                            "State: ", stateProvince),
+      group       = "Purple Loosestrife"
+    ) %>%
+
+    addLayersControl(
+      overlayGroups = c("Monarch Butterfly", "Milkweed", "Purple Loosestrife"),
+      options       = layersControlOptions(collapsed = FALSE)
+    ) %>%
+
+    addLegend(
+      position = "bottomright",
+      colors   = c("darkorange", "darkgreen", "purple"),
+      labels   = c("Monarch Butterfly", "Milkweed", "Purple Loosestrife"),
+      title    = paste("May–Sept", yr),
+      opacity  = 1
+    )
+}
+
+cat("### 1996\n")
+make_year_map(1996)
+
+cat("### 2006\n")
+make_year_map(2006)
+
+
+cat("### 2016\n")
+make_year_map(2016)
+
+
+cat("### 2025\n")
+make_year_map(2025)
+```
+
+
+To make sense of the maps above, we found stationary Monarch population data in Mexico during their overwintering season which shows that there is actually a large and steady decline in Monarch butterfly populations. This was to emphasize that there is a decline in population despite the fact that the occurrence data presents as if there is a population increase! Our data wasn't the exact same years that we had, but it fell within that timeline. We created a line graph that marked each year from 2006-2022 showing the overwintering population that was in Mexico and then added a trendline to show that there is an overall decrease in populations. 
+```{r}
+monarch_population <- read.csv("stationarymonarchdata.csv") 
+
+ggplot(monarch_population, aes(x = year, y = overwinter.ha.)) + 
+  geom_line( 
+    color = "darkorange", 
+    size  = 1.2 
+  ) + 
+  geom_point( 
+    color = "darkorange4", 
+    size  = 3 
+  ) + 
+  geom_smooth( 
+    method = "lm", 
+    se = FALSE, 
+    color = "darkred", 
+    linetype = "dashed" 
+    ) + 
+  labs( 
+    title    = "Monarch Butterfly Overwintering Population (2006–2022)", 
+    x        = "Year", 
+    y        = "Overwintering Population (hectares)", 
+    caption  = "Source: Stationary Monarch Population Data" 
+  ) + 
+  theme_minimal() + 
+  theme( 
+    plot.title    = element_text(face = "bold", size = 14), 
+    plot.subtitle = element_text(size = 10, color = "grey40"), 
+    axis.title    = element_text(face = "bold"), 
+    panel.grid.minor = element_blank() 
+  ) + 
+  scale_x_continuous(breaks = seq(2006, 2022, by = 2)) + 
+  scale_y_continuous(limits = c(0, NA)) 
+```
+
+
+To explore how species ranges have shifted over time, we calculated the average latitude of May–September GBIF occurrences for the three species. The line plot was used to try and reveal broad temporal trends in mean latitude. A northward shift in any species would suggest there is a climate-driven expansion. The larger of a divergence there is between the Monarch and Milkweed could potentially indicate spacial mismatches which we thought was possible. We hypothesized that there would be a clear northward trend in average latitude, specifically driven by climate change pushing both the butterfly and its host plant further north over the decades. However, our data did not support this and we realized that average latitudes remained relatively stable or showed no consistent directional trend across time. This was an important finding because it might suggests that mean latitude alone may not be a sensitive enough metric to determine the range shifts we were looking for. Since this data didn't really align with our hypotheses for future, filtering by individual months rather than the full May–September window (just like the occurrence map changes) we would likely have produced more ecologically informative results tht would be able to distinguish migration patterns and relate them back to climate change more effectively. If given more time, doing this would basically allow us to track the Monarch's northward migration progression through the season, distinguish breeding versus migratory observations (which is super important), and more precisely see where Monarchs are relative to where Milkweed is during each stage of the reproductive cycle. 
+
+The violin plot adds more distributional context to this besides just a line plot with the averages showing the range in which each species occupies. It shows more spread out data, such as outliers, and where the majority of occurrences were based on the latitude. It was to clarify visually, essentially. The narrower boxplots in earlier years just indicates a lack of data from GBIF because of the differences in occurrence numbers. We also realized that reporting bias may have contributed to a lack in significance in latitude data, but nonetheless we thought that we would be able to find something interesting from it. 
+```{r}
+monarch_lat <- Clean_Butterfly %>% 
+  group_by(year) %>% 
+  summarise(avg_lat = mean(decimalLatitude, na.rm = TRUE)) %>% 
+  mutate(species = "Monarch Butterfly") 
+ 
+milkweed_lat <- Clean_Milkweed %>% 
+  group_by(year) %>% 
+  summarise(avg_lat = mean(decimalLatitude, na.rm = TRUE)) %>% 
+  mutate(species = "Milkweed") 
+ 
+loosestrife_lat <- Clean_PLS %>% 
+  group_by(year) %>% 
+  summarise(avg_lat = mean(decimalLatitude, na.rm = TRUE)) %>% 
+  mutate(species = "Purple Loosestrife") 
+ 
+all_lat <- bind_rows(monarch_lat, milkweed_lat, loosestrife_lat) 
+ 
+ggplot(all_lat, aes(x = year, y = avg_lat, color = species, group = species)) + 
+  geom_line(size = 1.2) + 
+  geom_point(size = 4) + 
+  geom_text( 
+    aes(label = round(avg_lat, 1)), 
+    vjust = -1, 
+    size  = 3.2, 
+    show.legend = FALSE 
+  ) + 
+  scale_color_manual(values = c( 
+    "Monarch Butterfly" = "darkorange", 
+    "Milkweed"          = "darkgreen", 
+    "Purple Loosestrife"= "purple" 
+  )) + 
+  scale_x_continuous(breaks = c(1996, 2006, 2016, 2025)) + 
+  scale_y_continuous( 
+    labels = function(x) paste0(x, "°N"), 
+    limits = c(30, 50) 
+  ) + 
+  labs( 
+    title    = "Average Latitude of Occurrences by Year (1996–2025)", 
+    x        = "Year", 
+    y        = "Average Latitude (°N)", 
+    color    = "Species", 
+    caption  = "Source: GBIF. May–September observations, US only." 
+  ) + 
+ 
+  theme_minimal() + 
+  theme( 
+    plot.title    = element_text(face = "bold", size = 13), 
+    plot.subtitle = element_text(size = 9, color = "grey40"), 
+    plot.caption  = element_text(size = 8, color = "grey50", face = "italic"), 
+    axis.title    = element_text(face = "bold"), 
+    panel.grid.minor = element_blank(), 
+    legend.position = "bottom" 
+  ) 
+```
+
+```{r}
+all_lat_raw <- bind_rows( 
+  Clean_Butterfly %>% 
+    filter(month %in% c(5,6,7,8,9)) %>% 
+    dplyr::select(year, decimalLatitude) %>% 
+    mutate(species = "Monarch Butterfly"), 
+ 
+  Clean_Milkweed %>% 
+    filter(month %in% c(5,6,7,8,9)) %>% 
+    dplyr::select(year, decimalLatitude) %>% 
+    mutate(species = "Milkweed"), 
+ 
+  Clean_PLS %>% 
+    filter(month %in% c(5,6,7,8,9)) %>% 
+    dplyr::select(year, decimalLatitude) %>% 
+    mutate(species = "Purple Loosestrife") 
+) 
+ 
+all_lat_raw <- all_lat_raw %>% 
+  mutate(year = factor(year, levels = c(1996, 2006, 2016, 2025))) 
+ 
+ggplot(all_lat_raw, aes(x = year, y = decimalLatitude, fill = species, color = species)) + 
+  geom_violin( 
+    alpha = 0.4, 
+    position = position_dodge(width = 0.8), 
+    scale = "width" 
+  ) + 
+  scale_fill_manual(values = c( 
+    "Monarch Butterfly"  = "darkorange", 
+    "Milkweed"           = "darkgreen", 
+    "Purple Loosestrife" = "purple" 
+  )) + 
+  scale_color_manual(values = c( 
+    "Monarch Butterfly"  = "darkorange", 
+    "Milkweed"           = "darkgreen", 
+    "Purple Loosestrife" = "purple" 
+  )) + 
+  scale_y_continuous( 
+    labels = function(x) paste0(x, "°N"), 
+    limits = c(25, 55), 
+    breaks = seq(25, 55, by = 5) 
+  ) + 
+  labs( 
+    title    = "Distribution of Occurrence Latitudes by Year (1996–2025)", 
+    x        = "Year", 
+    y   = "Latitude (°N)", 
+    fill     = "Species", 
+    color    = "Species", 
+    caption  = "Source: GBIF. May–September observations, US only." 
+  ) + 
+ 
+  theme_minimal() + 
+  theme( 
+    plot.title       = element_text(face = "bold", size = 13), 
+    plot.subtitle    = element_text(size = 9, color = "grey40"), 
+    plot.caption     = element_text(size = 8, color = "grey50", face = "italic"), 
+    axis.title       = element_text(face = "bold"), 
+    panel.grid.minor = element_blank(), 
+    legend.position  = "bottom")
+```
+
+
+(Gabriel)
+
+#Milkweed US State Distribution: 
+  
+  
+#state_fips_to_name = {
+    1: 'Alabama', 2: 'Alaska', 4: 'Arizona', 5: 'Arkansas', 6: 'California', 8: 'Colorado',
+    9: 'Connecticut', 10: 'Delaware', 11: 'District Of Columbia', 12: 'Florida', 13: 'Georgia',
+    15: 'Hawaii', 16: 'Idaho', 17: 'Illinois', 18: 'Indiana', 19: 'Iowa', 20: 'Kansas',
+    21: 'Kentucky', 22: 'Louisiana', 23: 'Maine', 24: 'Maryland', 25: 'Massachusetts',
+    26: 'Michigan', 27: 'Minnesota', 28: 'Mississippi', 29: 'Missouri', 30: 'Montana',
+    31: 'Nebraska', 32: 'Nevada', 33: 'New Hampshire', 34: 'New Jersey', 35: 'New Mexico',
+    36: 'New York', 37: 'North Carolina', 38: 'North Dakota', 39: 'Ohio', 40: 'Oklahoma',
+    41: 'Oregon', 42: 'Pennsylvania', 44: 'Rhode Island', 45: 'South Carolina', 46: 'South Dakota',
+    47: 'Tennessee', 48: 'Texas', 49: 'Utah', 50: 'Vermont', 51: 'Virginia', 53: 'Washington',
+    54: 'West Virginia', 55: 'Wisconsin', 56: 'Wyoming'}
+
+#gbif_milkweed_state_counts['stateProvince'] = gbif_milkweed_state_counts['stateProvince'].replace({ 
+    'District Of Columbia (Dc)': 'District Of Columbia', 
+    'Maryland (Md)': 'Maryland', 
+    'New Jersey (Nj)': 'New Jersey' 
+}) 
+
+ 
+
+#print("\nUnique state names in gbif_milkweed_state_counts after cleaning:") 
+#print(gbif_milkweed_state_counts['stateProvince'].unique()) 
+
+ 
+
+#monarch_milkweed_df = pd.merge( 
+    monarch_milkweed_df, 
+    gbif_milkweed_state_counts, 
+    left_on='state_name', 
+    right_on='stateProvince', 
+    how='left') 
+
+
+ 
+
+#monarch_milkweed_df['gbif_milkweed_observations'] = monarch_milkweed_df['gbif_milkweed_observations'].fillna(0) 
+
+ 
+
+#monarch_milkweed_df.drop('stateProvince', axis=1, inplace=True) 
+
+ 
+
+#print("\nFirst 5 rows of monarch_milkweed_df after merging with GBIF milkweed state counts:") 
+display(monarch_milkweed_df.head()) 
+
+ 
+
+#state_milkweed_distribution = monarch_milkweed_df.groupby('state_name')['gbif_milkweed_observations'].sum().reset_index() 
+
+ 
+
+#state_milkweed_distribution = state_milkweed_distribution[state_milkweed_distribution['gbif_milkweed_observations'] > 0] 
+
+ 
+
+#state_milkweed_distribution = state_milkweed_distribution.sort_values(by='gbif_milkweed_observations', ascending=False) 
+
+ 
+
+#plt.figure(figsize=(15, 8)) 
+#sns.barplot(x='state_name', y='gbif_milkweed_observations', data=state_milkweed_distribution, hue='state_name', palette='YlOrRd_r', legend=False) 
+#plt.title('Distribution of GBIF Milkweed Observations by State (States with Observations Only)') 
+#plt.xlabel('State') 
+#plt.ylabel('Total GBIF Milkweed Observations') 
+#plt.xticks(rotation=90) 
+#plt.tight_layout() 
+#plt.show() 
+
+ 
+
+#Milkweed Cloropeth: 
+
+ 
+
+#m = folium.Map(location=[39.8283, -98.5795], zoom_start=4) 
+
+ 
+
+#folium.Choropleth( 
+    geo_data=counties_geojson, 
+    name='choropleth', 
+    data=monarch_milkweed_df, 
+    columns=['full_fips_str', 'gbif_milkweed_observations'], 
+    key_on='feature.id', 
+    fill_color='YlGnBu', 
+    fill_opacity=0.7, 
+    line_opacity=0.2, 
+    legend_name='GBIF Milkweed Observations by County', 
+    highlight=True 
+).add_to(m) 
+
+ 
+
+#folium.LayerControl().add_to(m) 
+
+ 
+
+#display(m) 
+
+ 
+
+#PurpleLoosestrife Cloropeth: 
+
+ import pandas as pd
+
+
+gbif_df = pd.read_csv('0011872-260423192947929.csv', sep='\t', encoding='utf-8', on_bad_lines='skip')
+
+gbif_df_cleaned = gbif_df.dropna(subset=['decimalLatitude', 'decimalLongitude', 'eventDate']).copy()
+gbif_df_cleaned['eventDate'] = pd.to_datetime(gbif_df_cleaned['eventDate'], errors='coerce')
+gbif_df_cleaned.dropna(subset=['eventDate'], inplace=True)
+gbif_df_cleaned['year'] = gbif_df_cleaned['eventDate'].dt.year
+gbif_df_cleaned['month'] = gbif_df_cleaned['eventDate'].dt.month
+
+
+gbif_df_cleaned['stateProvince'] = gbif_df_cleaned['stateProvince'].astype(str).str.title()
+
+gbif_loosestrife_state_counts = gbif_df_cleaned.groupby(['stateProvince']).size().reset_index(name='gbif_loosestrife_observations')
+
+print("First 5 rows of GBIF Purple Loosestrife observations aggregated by State:")
+display(gbif_loosestrife_state_counts.head())
+
+
+m_loosestrife = folium.Map(location=[39.8283, -98.5795], zoom_start=4) 
+
+ 
+
+folium.Choropleth( 
+    geo_data=counties_geojson, 
+    name='Purple Loosestrife Observations', 
+    data=monarch_milkweed_df, 
+    columns=['full_fips_str', 'gbif_loosestrife_observations'], 
+    key_on='feature.id', 
+    fill_color='YlOrRd', 
+    fill_opacity=0.7, 
+    line_opacity=0.2, 
+    legend_name='GBIF Purple Loosestrife Observations by County', 
+    highlight=True ).add_to(m_loosestrife) 
+
+ 
+
+folium.LayerControl().add_to(m_loosestrife) 
+
+ 
+
+display(m_loosestrife) 
+
+
+My portion of maps were created in colab, so it might look weird in R. I had to separate the milkweed from its competitor, the purple loosestrife, while also pulling in monarch butterfly observations to make sure the plant data and the insects actually overlapped.
+Even after using Janitor, the data needed further cleaning. The records were really messy (missing coordinates or dates that aren't formatted correctly). I used the Pandas library to strip out any entries that didn't have a specific latitude and longitude since you can't map a point that doesn't have a location. I also converted all the date strings into datetime objects, which allowed me to pull out the exact year and month for each sighting, which is a big help if you want to look at how these plants and butterflies move or bloom over time.
+The next challenge was getting these individual points to show up correctly on a map of the U.S. For the state distribution bar chart, I grouped the data by state and cleaned up the names to make sure everything was consistent. For all the maps, I had to incorporate and use FIPS codes, which are unique numbers assigned to every county in the country. I padded these codes to make sure they were all five digits long so they would match up with the GeoJSON file that has the actual shapes of the U.S. counties on the map.
+Finally, I moved into the actual visualization phase. For the state-by-state breakdown, I used a bar chart with a yellow-to-red color scale to show where milkweed is most common, like in New York. For the detailed maps, I used Folium to create the choropleths. The milkweed map used a green and blue scale to show observation density, while the purple loosestrife map used reds and oranges to show where that invasive species is spreading. By putting these side by side, it becomes much easier to see the areas where on their journey the monarchs will have plenty of milkweed versus where they might be without their obligate plant
